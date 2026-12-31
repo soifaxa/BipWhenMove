@@ -45,6 +45,11 @@ Desktop.ini
 *.env.*
 !.env.example
 .python-version
+last_zone.json
+
+# Rust
+target/
+rust/BipWhenMove.exe
 
 # Misc
 pip-wheel-metadata/

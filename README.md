@@ -2,6 +2,8 @@
 
 Python script that beeps when motion is detected inside a selected screen area.
 
+A native Rust rebuild is available in [`rust/`](rust/README.md). Build it with `rust\build.bat`, then run `rust\BipWhenMove.exe`.
+
 ### Prerequisites
 
 - Windows 10/11
@@ -39,18 +41,21 @@ If needed, Tkinter ships with the official Windows Python installers. `winsound`
 
 ### Usage
 
-With the venv active, run the script:
+Double-click `start.vbs`, the desktop shortcut, or run:
 
 ```powershell
-python motion_beep.py
+.\.venv\Scripts\pythonw.exe motion_beep.py
 ```
 
+`pythonw.exe` starts the graphical window only. `start.bat` launches the same window without keeping a terminal open.
+
 How it works:
-- A full-screen overlay appears.
-- Hold left click and drag to draw the region to monitor.
-- Release to confirm. Press Esc to cancel.
+- The BipWhenMove control window opens. Keep it focused to use shortcuts.
+- `[N]` Select a new zone: a full-screen overlay appears. Hold left click and drag to draw the region. Release to confirm. Press Esc to cancel.
+- `[U]` Use the last known zone (coordinates are shown on the button). Hover this button to preview the zone on screen.
+- `[P]` Pause or resume detection.
 - A beep is played when the average frame-to-frame difference exceeds the threshold.
-- In the console: press Ctrl+C to exit.
+- Close the control window to exit.
 
 ### Optional parameters
 
