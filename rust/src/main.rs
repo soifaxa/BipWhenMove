@@ -32,13 +32,14 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CallWindowProcW, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetClientRect, GetMessageW,
-    GetWindowLongPtrW, GetWindowTextW, IDC_ARROW, LoadCursorW, MB_ICONERROR, MB_OK, MSG,
+    GetWindowLongPtrW, GetWindowTextW, IDC_ARROW, LoadCursorW, LoadIconW, MB_ICONERROR, MB_OK, MSG,
     MessageBoxW, PostQuitMessage, RegisterClassW, SW_HIDE, SW_SHOW, SWP_NOMOVE, SWP_NOSIZE,
     SWP_SHOWWINDOW, SendMessageW, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos,
     SetWindowTextW, ShowWindow, BM_SETSTYLE, BS_OWNERDRAW, CS_HREDRAW,
-    CS_VREDRAW, GWLP_WNDPROC, HWND_TOPMOST, WM_COMMAND, WM_CTLCOLORSTATIC, WM_DESTROY, WM_DRAWITEM,
-    WM_ERASEBKGND, WM_KEYDOWN, WM_MOUSEMOVE, WM_PAINT, WM_SETFONT, WNDCLASSW, WS_CAPTION, WS_CHILD,
-    WS_EX_TOPMOST, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
+    CS_VREDRAW, GWLP_WNDPROC, HWND_TOPMOST, ICON_BIG, ICON_SMALL, WM_COMMAND, WM_CTLCOLORSTATIC,
+    WM_DESTROY, WM_DRAWITEM, WM_ERASEBKGND, WM_KEYDOWN, WM_MOUSEMOVE, WM_PAINT, WM_SETFONT,
+    WM_SETICON, WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_TOPMOST, WS_MINIMIZEBOX, WS_OVERLAPPED,
+    WS_SYSMENU, WS_TABSTOP, WS_VISIBLE,
 };
 use windows::core::{PCWSTR, w};
 
@@ -744,10 +745,12 @@ fn main() {
         HEADER_BRUSH.with(|cell| cell.set(header_brush.0 as isize));
         CARD_BRUSH.with(|cell| cell.set(card_brush.0 as isize));
 
+        let app_icon = LoadIconW(Some(instance.into()), PCWSTR(1 as *const u16)).unwrap_or_default();
         let class = WNDCLASSW {
             style: CS_HREDRAW | CS_VREDRAW,
             lpfnWndProc: Some(main_proc),
             hInstance: instance.into(),
+            hIcon: app_icon,
             hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
             hbrBackground: bg_brush,
             lpszClassName: w!("BipWhenMoveMain"),
@@ -778,6 +781,21 @@ fn main() {
                 return;
             }
         };
+
+        if !app_icon.is_invalid() {
+            SendMessageW(
+                hwnd,
+                WM_SETICON,
+                Some(WPARAM(ICON_BIG as usize)),
+                Some(LPARAM(app_icon.0 as isize)),
+            );
+            SendMessageW(
+                hwnd,
+                WM_SETICON,
+                Some(WPARAM(ICON_SMALL as usize)),
+                Some(LPARAM(app_icon.0 as isize)),
+            );
+        }
 
         let dark: i32 = 1;
         let _ = DwmSetWindowAttribute(
